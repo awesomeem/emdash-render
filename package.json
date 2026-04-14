@@ -1,0 +1,14 @@
+{
+  "name": "@awesomeem/emdash-render",
+  "version": "0.1.0",
+  "description": "Bridge between EmDash CMS (D1) and Hono — query helpers + Portable Text renderer",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./portable-text": "./src/portable-text.ts"
+  },
+  "files": ["src"],
+  "license": "MIT",
+  "keywords": ["emdash", "hono", "cloudflare", "d1", "cms", "portable-text"]
+}
