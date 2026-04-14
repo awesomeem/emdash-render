@@ -25,7 +25,7 @@ export function escapeHtml(s: string): string {
 }
 
 function renderSpan(span: PTSpan): string {
-  let html = escapeHtml(span.text);
+  let html = escapeHtml(String(span.text ?? ""));
   if (span.marks?.includes("strong")) html = `<strong>${html}</strong>`;
   if (span.marks?.includes("em")) html = `<em>${html}</em>`;
   if (span.marks?.includes("code")) html = `<code>${html}</code>`;
@@ -38,14 +38,28 @@ const STYLE_TAG: Record<string, string> = {
   normal: "p",
 };
 
-export function portableTextToHtml(content: string | PTNode[]): string {
-  const nodes: PTNode[] = typeof content === "string" ? JSON.parse(content) : content;
+const MAX_PT_BYTES = 1_000_000;
+
+export function portableTextToHtml(content: string | PTNode[] | null | undefined): string {
+  if (content == null) return "";
+  let nodes: PTNode[];
+  try {
+    if (typeof content === "string") {
+      if (content.length > MAX_PT_BYTES) return "";
+      nodes = JSON.parse(content);
+    } else {
+      nodes = content;
+    }
+  } catch {
+    return "";
+  }
+  if (!Array.isArray(nodes)) return "";
   return nodes
     .map((node) => {
-      if (node._type !== "block") return "";
+      if (node?._type !== "block") return "";
       const block = node as PTBlock;
       const tag = STYLE_TAG[block.style ?? "normal"] ?? "p";
-      const inner = block.children.map(renderSpan).join("");
+      const inner = (block.children ?? []).map(renderSpan).join("");
       return `<${tag}>${inner}</${tag}>`;
     })
     .join("\n");
